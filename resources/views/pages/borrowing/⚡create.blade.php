@@ -67,6 +67,9 @@ new #[Title('Record borrowing')] class extends Component {
         }
         Gate::authorize('view', $record);
         $equipment = ['id' => $record->id, 'name' => $record->name, 'asset_tag' => $record->asset_tag, 'available' => $record->available_quantity];
+        if (! $record->is_borrowable) {
+            return ['status' => 'laboratory_only', 'message' => __('This equipment is for laboratory use only and cannot be borrowed.'), 'equipment' => $equipment];
+        }
         $empty = null;
         foreach ($this->items as $index => $line) {
             if (is_array($line) && (string) ($line['equipment_id'] ?? '') === (string) $record->id) {
@@ -91,7 +94,7 @@ new #[Title('Record borrowing')] class extends Component {
     }
     #[Computed]
     public function equipment(): Collection {
-        return Equipment::where(fn ($q) => $q->where('available_quantity', '>', 0)
+        return Equipment::where('is_borrowable', true)->where(fn ($q) => $q->where('available_quantity', '>', 0)
             ->orWhereIn('id', array_column($this->items, 'equipment_id')))->orderBy('name')->get();
     }
     public function save(ManageBorrowing $service): void {

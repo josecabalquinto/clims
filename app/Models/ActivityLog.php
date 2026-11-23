@@ -29,7 +29,7 @@ class ActivityLog extends Model
     {
         return match ($type) {
             'user' => ['name', 'email', 'role', 'is_active'],
-            'equipment' => ['category_id', 'location_id', 'asset_tag', 'name', 'description', 'serial_number', 'quantity', 'available_quantity', 'defective_quantity', 'condition', 'date_acquired', 'remarks'],
+            'equipment' => ['category_id', 'location_id', 'asset_tag', 'name', 'description', 'serial_number', 'quantity', 'available_quantity', 'is_borrowable', 'defective_quantity', 'condition', 'date_acquired', 'remarks'],
             'equipment_category', 'equipment_location' => ['name', 'description', 'is_active'],
             'borrow_transaction' => ['borrower_name', 'borrower_type', 'borrower_identifier', 'borrowed_at', 'expected_return_at', 'returned_at', 'status', 'recorded_by', 'remarks'],
             'borrow_item' => ['borrow_transaction_id', 'equipment_id', 'quantity', 'returned_quantity'],

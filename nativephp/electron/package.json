@@ -1,6 +1,6 @@
 {
     "name": "clims",
-    "version": "1.0.0",
+    "version": "1.0.2",
     "description": "Computer Laboratory Inventory Management System",
     "main": "./out/main/index.js",
     "author": "Sagay National High School",

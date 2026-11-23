@@ -114,6 +114,35 @@ test('insufficient stock in any loan item rolls back the whole transaction', fun
     $this->assertDatabaseHas('equipment', ['id' => $second->id, 'available_quantity' => 1]);
 });
 
+test('laboratory only equipment cannot be borrowed even when stock is available', function () {
+    $actor = User::factory()->create();
+    $equipment = Equipment::factory()->laboratoryUseOnly()->create(['quantity' => 3, 'available_quantity' => 3]);
+
+    expect(fn () => app(ManageBorrowing::class)->create($actor, borrowingInput([
+        ['equipment_id' => $equipment->id, 'quantity' => 1],
+    ])))->toThrow(ValidationException::class, 'is for laboratory use only and cannot be borrowed.');
+
+    $this->assertDatabaseCount('borrow_transactions', 0);
+    $this->assertDatabaseCount('borrow_items', 0);
+    $this->assertDatabaseCount('activity_logs', 0);
+    $this->assertDatabaseHas('equipment', ['id' => $equipment->id, 'available_quantity' => 3]);
+});
+
+test('equipment changed to laboratory only can still be returned', function () {
+    $actor = User::factory()->create();
+    $equipment = Equipment::factory()->create();
+    $service = app(ManageBorrowing::class);
+    $borrow = $service->create($actor, borrowingInput([['equipment_id' => $equipment->id, 'quantity' => 1]]));
+    $equipment->update(['is_borrowable' => false]);
+
+    $borrow = $service->returnEquipment($actor, $borrow, returningInput([
+        ['borrow_item_id' => $borrow->items->sole()->id, 'quantity' => 1, 'defective_quantity' => 0],
+    ]));
+
+    expect($borrow->status)->toBe(BorrowStatus::Returned);
+    $this->assertDatabaseHas('equipment', ['id' => $equipment->id, 'is_borrowable' => false, 'available_quantity' => 1]);
+});
+
 test('a second loan cannot consume units taken by the first loan', function () {
     $actor = User::factory()->create();
     $equipment = Equipment::factory()->create();

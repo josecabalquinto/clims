@@ -53,6 +53,7 @@ class ManageEquipment
                     'serial_number' => ['nullable', 'string', 'max:255', Rule::prohibitedIf((int) ($data['quantity'] ?? 0) !== 1)],
                     'quantity' => ['required', 'integer', 'min:1', 'max:4294967295'],
                     'defective_quantity' => ['required', 'integer', 'min:0', 'max:4294967295'],
+                    'is_borrowable' => ['required', 'boolean'],
                     'condition' => ['required', Rule::enum(EquipmentCondition::class)],
                     'date_acquired' => ['nullable', 'date_format:Y-m-d'],
                     'remarks' => ['nullable', 'string', 'max:5000'],

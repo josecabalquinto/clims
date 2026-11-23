@@ -18,8 +18,14 @@ class EquipmentFactory extends Factory
             'name' => 'Laboratory equipment',
             'quantity' => 1,
             'available_quantity' => 1,
+            'is_borrowable' => true,
             'defective_quantity' => 0,
             'condition' => 'good',
         ];
+    }
+
+    public function laboratoryUseOnly(): static
+    {
+        return $this->state(fn () => ['is_borrowable' => false]);
     }
 }

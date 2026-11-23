@@ -21,6 +21,7 @@ function equipmentInput(array $overrides = []): array
         'serial_number' => '',
         'quantity' => 10,
         'defective_quantity' => 2,
+        'is_borrowable' => false,
         'condition' => 'good',
         'date_acquired' => '2026-01-01',
         'remarks' => 'Stored in the laboratory.',
@@ -115,6 +116,16 @@ test('serial numbers are allowed for individual assets', function () {
     $equipment = app(ManageEquipment::class)->save($actor, equipmentInput(['quantity' => 1, 'defective_quantity' => 0, 'serial_number' => 'SERIAL-1']));
 
     $this->assertDatabaseHas('equipment', ['id' => $equipment->id, 'serial_number' => 'SERIAL-1', 'quantity' => 1, 'available_quantity' => 1]);
+});
+
+test('the admin can explicitly allow equipment to be borrowed', function () {
+    $actor = User::factory()->create();
+
+    $equipment = app(ManageEquipment::class)->save($actor, equipmentInput(['is_borrowable' => true]));
+
+    expect($equipment->is_borrowable)->toBeTrue();
+    $this->assertDatabaseHas('equipment', ['id' => $equipment->id, 'is_borrowable' => true]);
+    expect(ActivityLog::sole()->new_values['is_borrowable'])->toBeTrue();
 });
 
 test('normalized asset tags cannot duplicate an existing record', function () {

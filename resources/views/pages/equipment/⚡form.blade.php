@@ -24,6 +24,7 @@ new class extends Component {
     public string $serial_number = '';
     public string $quantity = '1';
     public string $defective_quantity = '0';
+    public bool $is_borrowable = false;
     public string $condition = 'good';
     public string $date_acquired = '';
     public string $remarks = '';
@@ -46,6 +47,7 @@ new class extends Component {
                 $this->{$field} = (string) ($equipment->{$field} ?? '');
             }
             $this->date_acquired = $equipment->date_acquired?->toDateString() ?? '';
+            $this->is_borrowable = $equipment->is_borrowable;
         }
     }
 
@@ -72,6 +74,7 @@ new class extends Component {
         $record = $service->save($actor, $this->only([
             'asset_tag', 'name', 'category_id', 'description', 'serial_number',
             'quantity', 'defective_quantity', 'condition', 'date_acquired', 'remarks',
+            'is_borrowable',
         ]), $this->currentEquipment);
         session()->flash('equipment-status', $this->equipmentId ? __('Equipment updated.') : __('Equipment registered.'));
         $this->redirectRoute('equipment.show', ['equipment' => $record->id], navigate: true);
@@ -147,6 +150,7 @@ new class extends Component {
                                 <option value="{{ $choice->id }}" wire:key="category-choice-{{ $choice->id }}">{{ $choice->name }}{{ $choice->is_active ? '' : __(' (inactive, current assignment)') }}</option>
                             @endforeach
                         </flux:select>
+                        <flux:switch wire:model="is_borrowable" :label="__('Can be borrowed')" :description="__('Enable only when this equipment is permitted to leave the laboratory.')" />
                     </div>
                 </section>
 

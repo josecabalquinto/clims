@@ -20,12 +20,13 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string|null $serial_number
  * @property int $quantity
  * @property int $available_quantity
+ * @property bool $is_borrowable
  * @property int $defective_quantity
  * @property string $condition
  * @property CarbonImmutable|null $date_acquired
  * @property string|null $remarks
  */
-#[Fillable(['category_id', 'location_id', 'asset_tag', 'name', 'description', 'serial_number', 'condition', 'date_acquired', 'remarks'])]
+#[Fillable(['category_id', 'location_id', 'asset_tag', 'name', 'description', 'serial_number', 'is_borrowable', 'condition', 'date_acquired', 'remarks'])]
 class Equipment extends Model
 {
     public const QR_PREFIX = 'CLIMS:equipment:';
@@ -44,6 +45,7 @@ class Equipment extends Model
         return [
             'quantity' => 'integer',
             'available_quantity' => 'integer',
+            'is_borrowable' => 'boolean',
             'defective_quantity' => 'integer',
             'date_acquired' => 'immutable_date',
         ];

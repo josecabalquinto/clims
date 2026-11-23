@@ -163,6 +163,7 @@ new #[Title('Equipment')] class extends Component {
                                     <div class="min-w-0">
                                         <a href="{{ route('equipment.show', $item) }}" class="eq-asset-name" wire:navigate>{{ $item->name }}</a>
                                         <p class="eq-asset-meta"><span>{{ $item->asset_tag }}</span><span>{{ $item->category->name }}</span></p>
+                                        <flux:badge size="sm" :color="$item->is_borrowable ? 'teal' : 'zinc'">{{ $item->is_borrowable ? __('Borrowable') : __('Laboratory use only') }}</flux:badge>
                                     </div>
                                 </div>
                             </td>

@@ -28,12 +28,13 @@ test('the admin can register equipment through the Livewire form in Computer Lab
         ->set('category_id', (string) $category->id)
         ->set('quantity', '20')
         ->set('defective_quantity', '2')
+        ->set('is_borrowable', true)
         ->call('save')
         ->assertHasNoErrors();
 
     $equipment = Equipment::sole();
     $page->assertRedirect(route('equipment.show', $equipment));
-    $this->assertDatabaseHas('equipment', ['asset_tag' => 'LAB-001', 'quantity' => 20, 'available_quantity' => 18, 'defective_quantity' => 2]);
+    $this->assertDatabaseHas('equipment', ['asset_tag' => 'LAB-001', 'quantity' => 20, 'available_quantity' => 18, 'defective_quantity' => 2, 'is_borrowable' => true]);
     expect($equipment->location->name)->toBe('Computer Lab 2');
     $this->assertDatabaseHas('activity_logs', ['action' => 'equipment.created', 'subject_id' => $equipment->id]);
 });
@@ -75,6 +76,23 @@ test('the admin can edit equipment through the form without changing its identit
     $this->assertDatabaseCount('equipment', 1);
     $this->assertDatabaseHas('equipment', ['id' => $equipment->id, 'asset_tag' => 'LAB-EDIT', 'name' => 'Updated monitor', 'quantity' => 3, 'available_quantity' => 3]);
     $this->assertDatabaseHas('activity_logs', ['action' => 'equipment.updated', 'subject_id' => $equipment->id]);
+});
+
+test('new equipment defaults to laboratory use only and details show its permission', function () {
+    $category = EquipmentCategory::factory()->create();
+    $this->actingAs(User::factory()->create());
+
+    Livewire::test('pages::equipment.form')
+        ->assertSet('is_borrowable', false)
+        ->set('asset_tag', 'LAB-FIXED-001')
+        ->set('name', 'Fixed laboratory display')
+        ->set('category_id', (string) $category->id)
+        ->call('save')
+        ->assertHasNoErrors();
+
+    $equipment = Equipment::sole();
+    expect($equipment->is_borrowable)->toBeFalse();
+    $this->get(route('equipment.show', $equipment))->assertOk()->assertSee('Laboratory use only');
 });
 
 test('new forms show only active categories and edits include the current inactive category', function () {

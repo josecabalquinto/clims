@@ -52,6 +52,7 @@ new #[Title('Equipment details')] class extends Component {
                     <span><flux:icon.squares-2x2 class="size-4" />{{ $record->category->name }}</span>
                     <span><flux:icon.map-pin class="size-4" />{{ $record->location->name }}</span>
                 </div>
+                <div class="mt-3"><flux:badge :color="$record->is_borrowable ? 'teal' : 'zinc'">{{ $record->is_borrowable ? __('Borrowable') : __('Laboratory use only') }}</flux:badge></div>
             </div>
         </div>
         <div class="eq-detail-actions">
@@ -99,11 +100,12 @@ new #[Title('Equipment details')] class extends Component {
             <div class="eq-detail-section-heading"><div><h2>{{ __('Current status') }}</h2><p>{{ __('A quick readiness check for laboratory use.') }}</p></div></div>
             <div class="eq-readiness-number"><strong>{{ $availabilityPercent }}%</strong><span>{{ __('of units available') }}</span></div>
             <div class="eq-readiness-track" role="progressbar" aria-label="{{ __('Available units') }}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ $availabilityPercent }}"><span style="width: {{ $availabilityPercent }}%"></span></div>
-            <p class="eq-readiness-copy">{{ trans_choice(':count unit is ready to borrow|:count units are ready to borrow', $record->available_quantity, ['count' => number_format($record->available_quantity)]) }}</p>
+            <p class="eq-readiness-copy">{{ $record->is_borrowable ? trans_choice(':count unit is ready to borrow|:count units are ready to borrow', $record->available_quantity, ['count' => number_format($record->available_quantity)]) : __('This equipment is reserved for use inside the laboratory.') }}</p>
 
             <dl class="eq-status-list">
                 <div><dt>{{ __('Condition grade') }}</dt><dd><span class="eq-condition-pill" data-condition="{{ $record->condition }}">{{ $conditionLabel }}</span></dd></div>
                 <div><dt>{{ __('Asset tag') }}</dt><dd>{{ $record->asset_tag }}</dd></div>
+                <div><dt>{{ __('Borrowing permission') }}</dt><dd>{{ $record->is_borrowable ? __('Can be borrowed') : __('Laboratory use only') }}</dd></div>
                 <div><dt>{{ __('QR label') }}</dt><dd><button type="button" x-on:click="open">{{ __('Print or download') }}</button></dd></div>
             </dl>
         </aside>

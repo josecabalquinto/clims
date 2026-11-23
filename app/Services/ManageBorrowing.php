@@ -61,6 +61,9 @@ class ManageBorrowing
                 if (! $stock) {
                     throw ValidationException::withMessages(["items.{$index}.equipment_id" => 'This equipment record is no longer available.']);
                 }
+                if (! $stock->is_borrowable) {
+                    throw ValidationException::withMessages(["items.{$index}.equipment_id" => "{$stock->name} is for laboratory use only and cannot be borrowed."]);
+                }
                 if ((int) $line['quantity'] > $stock->available_quantity) {
                     throw ValidationException::withMessages(["items.{$index}.quantity" => "Only {$stock->available_quantity} units of {$stock->name} are available."]);
                 }

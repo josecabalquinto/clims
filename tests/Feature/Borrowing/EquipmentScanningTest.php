@@ -53,6 +53,23 @@ test('unavailable equipment is identified but never selected', function () {
         ->assertReturned(['status' => 'unavailable', 'message' => 'No usable units are available for this equipment.', 'equipment' => ['id' => $equipment->id, 'name' => $equipment->name, 'asset_tag' => $equipment->asset_tag, 'available' => 0]]);
 });
 
+test('laboratory only equipment is excluded from manual selection and rejected when scanned', function () {
+    $borrowable = Equipment::factory()->create(['name' => 'Borrowable keyboard']);
+    $laboratoryOnly = Equipment::factory()->laboratoryUseOnly()->create(['name' => 'Fixed laboratory monitor']);
+    $this->actingAs(User::factory()->create());
+
+    Livewire::test('pages::borrowing.create')
+        ->assertSee($borrowable->name)
+        ->assertDontSee($laboratoryOnly->name)
+        ->call('addScannedEquipment', $laboratoryOnly->qrPayload())
+        ->assertSet('items.0.equipment_id', '')
+        ->assertReturned([
+            'status' => 'laboratory_only',
+            'message' => 'This equipment is for laboratory use only and cannot be borrowed.',
+            'equipment' => ['id' => $laboratoryOnly->id, 'name' => $laboratoryOnly->name, 'asset_tag' => $laboratoryOnly->asset_tag, 'available' => 1],
+        ]);
+});
+
 test('invalid codes and unrelated links cannot change the borrowing form', function (string $code, string $status) {
     $this->actingAs(User::factory()->create());
     $page = Livewire::test('pages::borrowing.create')->call('addScannedEquipment', $code)
